@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Concurrent;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+
+namespace Lab07.Middleware
+{
+    public class RateLimitMiddleware(RequestDelegate next, int maxZapytan = 10, int oknoSekund = 60)
+    {
+        private readonly ConcurrentDictionary<string, List<DateTime>> _zapytania = new();
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            var klucz = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var listaZapytan = _zapytania.GetOrAdd(klucz, _ => []);
+            
+            lock (listaZapytan)
+            {
+                listaZapytan.RemoveAll(d => DateTime.UtcNow - d > TimeSpan.FromSeconds(oknoSekund));
+                if (listaZapytan.Count >= maxZapytan)
+                {
+                    context.Response.StatusCode = 429;
+                    return;
+                }
+                listaZapytan.Add(DateTime.UtcNow);
+            }
+            await next(context);
+        }
+    }
+
+    public class AutoryzacjaApiMiddleware : IMiddleware
+    {
+        public async Task InvokeAsync(HttpContext context, RequestDelegate next)
+        {
+            if (!context.Request.Headers.TryGetValue("X-Api-Key", out var key) || key != "TajnaKlucz123")
+            {
+                context.Response.StatusCode = 401;
+                return;
+            }
+            await next(context);
+        }
+    }
+}

@@ -1,0 +1,51 @@
+$schema: https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/2024/04/config/document.json
+resources:
+  - name: Install VS Code
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Microsoft.VisualStudioCode
+      ensure: present
+
+  - name: Install Git
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Git.Git
+      ensure: present
+
+  - name: Install .NET 10 SDK
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Microsoft.DotNet.SDK.10
+      ensure: present
+
+  - name: Install PowerShell 7
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Microsoft.PowerShell
+      ensure: present
+
+  - name: Create Projects directory
+    type: Microsoft.DSC/File
+    properties:
+      path: C:\Projects
+      type: directory
+      ensure: present
+
+  - name: Create Tools directory
+    type: Microsoft.DSC/File
+    properties:
+      path: C:\Tools
+      type: directory
+      ensure: present
+
+  - name: Install Docker
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Docker.DockerDesktop
+      ensure: present
+
+  - name: Install Windows Terminal
+    type: Microsoft.WinGet/WinGetPackage
+    properties:
+      id: Microsoft.WindowsTerminal
+      ensure: present
